@@ -147,20 +147,25 @@ class R2_Admin {
                 wp_send_json_error(__('R2 credentials are not properly configured.', 'r2-media-offload'));
             }
 
-            $batch_size = 5; // Reduced batch size
+            $batch_size = 5;
             $offset = isset($_POST['offset']) ? (int) $_POST['offset'] : 0;
 
             global $wpdb;
 
-            // Get total count for this batch only
+            // Use the last attachment ID as a cursor because migrated attachments leave the pending set.
             $attachments = $wpdb->get_col($wpdb->prepare(
-                "SELECT ID FROM {$wpdb->posts} p 
-                LEFT JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id AND pm.meta_key = '_cloudflare_r2_url'
-                WHERE post_type = 'attachment' 
-                AND pm.meta_value IS NULL
-                LIMIT %d OFFSET %d",
-                $batch_size,
-                $offset
+                "SELECT p.ID FROM {$wpdb->posts} p
+                WHERE p.post_type = 'attachment'
+                AND p.ID > %d
+                AND NOT EXISTS (
+                    SELECT 1 FROM {$wpdb->postmeta} pm
+                    WHERE pm.post_id = p.ID
+                    AND pm.meta_key = '_cloudflare_r2_url'
+                )
+                ORDER BY p.ID ASC
+                LIMIT %d",
+                $offset,
+                $batch_size
             ));
 
             if ($wpdb->last_error) {
@@ -203,7 +208,7 @@ class R2_Admin {
 
             wp_send_json_success(array(
                 'complete' => false,
-                'processed' => $offset + count($attachments),
+                'processed' => (int) end($attachments),
             ));
 
         } catch (Exception $e) {

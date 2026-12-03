@@ -66,8 +66,8 @@ jQuery(document).ready(function($) {
         }, 2000);
     }
 
-    function processMediaBatch(action, offset = 0) {
-        if (isProcessing) {
+    function processMediaBatch(action, offset = 0, isContinuation = false) {
+        if (isProcessing && !isContinuation) {
             return;
         }
 
@@ -103,7 +103,7 @@ jQuery(document).ready(function($) {
 
                         location.reload();
                     } else if (response.data && typeof response.data.processed !== 'undefined') {
-                        processMediaBatch(action, response.data.processed);
+                        processMediaBatch(action, response.data.processed, true);
                     } else {
                         console.error('Invalid response format:', response);
                         isProcessing = false;

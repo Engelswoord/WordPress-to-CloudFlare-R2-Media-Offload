@@ -32,7 +32,7 @@ if (!defined('ABSPATH')) {
 
 // Define plugin constants
 if (!defined('R2_MEDIA_OFFLOAD_VERSION')) {
-    define('R2_MEDIA_OFFLOAD_VERSION', '1.2');
+    define('R2_MEDIA_OFFLOAD_VERSION', '1.3');
 }
 if (!defined('R2_MEDIA_OFFLOAD_MINIMUM_WP_VERSION')) {
     define('R2_MEDIA_OFFLOAD_MINIMUM_WP_VERSION', '5.3');
