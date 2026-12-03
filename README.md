@@ -37,12 +37,12 @@ R2 Media Offload is a WordPress plugin that offloads your media library to [R2-c
 
 ### Install with Composer
 
-In your WordPress project's root directory, register this Git repository, enable the Composer installer for WordPress plugins, and require the current `main` branch:
+In your WordPress project's root directory, register this Git repository, enable the Composer installer for WordPress plugins, and require the stable 1.x release:
 
 ```bash
 composer config repositories.r2-media-offload vcs https://github.com/Engelswoord/WordPress-to-CloudFlare-R2-Media-Offload
 composer config allow-plugins.composer/installers true
-composer require engelswoord/wordpress-to-cloudflare-r2-media-offload:dev-main
+composer require engelswoord/wordpress-to-cloudflare-r2-media-offload:^1.0
 ```
 
 The package is installed as a WordPress plugin. Activate **R2 Media Offload** from the WordPress admin dashboard.
