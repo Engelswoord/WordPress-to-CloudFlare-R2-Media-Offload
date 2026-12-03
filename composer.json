@@ -1,0 +1,12 @@
+{
+    "name": "engelswoord/wordpress-to-cloudflare-r2-media-offload",
+    "description": "Offload WordPress media uploads to R2-compatible object storage.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "homepage": "https://github.com/Engelswoord/WordPress-to-CloudFlare-R2-Media-Offload",
+    "require": {
+        "php": ">=7.4",
+        "aws/aws-sdk-php": "^3.330",
+        "composer/installers": "^2.0"
+    }
+}
