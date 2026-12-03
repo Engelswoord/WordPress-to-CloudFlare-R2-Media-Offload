@@ -20,7 +20,7 @@ ini_set('error_log', __DIR__ . '/debug.log');
 
 // Debug function
 function r2_debug_log($message) {
-    error_log('[R2 Media Offload] ' . $message);
+    // error_log('[R2 Media Offload] ' . $message);
 }
 
 r2_debug_log('Plugin initialization started');
@@ -32,7 +32,7 @@ if (!defined('ABSPATH')) {
 
 // Define plugin constants
 if (!defined('R2_MEDIA_OFFLOAD_VERSION')) {
-    define('R2_MEDIA_OFFLOAD_VERSION', '1.0');
+    define('R2_MEDIA_OFFLOAD_VERSION', '1.2');
 }
 if (!defined('R2_MEDIA_OFFLOAD_MINIMUM_WP_VERSION')) {
     define('R2_MEDIA_OFFLOAD_MINIMUM_WP_VERSION', '5.3');
