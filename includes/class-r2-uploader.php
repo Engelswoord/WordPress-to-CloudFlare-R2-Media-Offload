@@ -185,37 +185,60 @@ class R2_Uploader {
         }
 
         try {
-            // Get the main file
-            $file = get_attached_file($attachment_id);
-            if (!file_exists($file)) {
-                return $metadata;
-            }
-
-            // Upload the main file
-            $upload_dir = wp_upload_dir();
-            $object_key = str_replace(trailingslashit($upload_dir['basedir']), '', $file);
-            $this->upload_file($file, $object_key);
-
-            // Store R2 URL in post meta
-            $r2_url = $this->get_r2_url($object_key);
-            update_post_meta($attachment_id, '_cloudflare_r2_url', $r2_url);
-
-            // Handle thumbnails
-            if (!empty($metadata['sizes'])) {
-                $base_dir = dirname($file) . '/';
-                foreach ($metadata['sizes'] as $size => $size_info) {
-                    $thumb_path = $base_dir . $size_info['file'];
-                    if (file_exists($thumb_path)) {
-                        $thumb_key = str_replace(trailingslashit($upload_dir['basedir']), '', $thumb_path);
-                        $this->upload_file($thumb_path, $thumb_key);
-                    }
-                }
-            }
+            $this->upload_attachment_metadata($metadata, $attachment_id);
         } catch (Exception $e) {
-            r2_debug_log('Error handling attachment metadata: ' . $e->getMessage());
+            r2_log_error('Error handling attachment metadata: ' . $e->getMessage());
         }
 
         return $metadata;
+    }
+
+    /**
+     * Upload an attachment and its generated sizes during migration.
+     *
+     * @param int   $attachment_id Attachment ID.
+     * @param array $metadata      Attachment metadata.
+     * @return void
+     * @throws Exception When the attachment or one of its files cannot be uploaded.
+     */
+    public function migrate_attachment($attachment_id, $metadata) {
+        $this->upload_attachment_metadata($metadata, $attachment_id);
+    }
+
+    /**
+     * Upload an attachment and its generated sizes.
+     *
+     * @param array $metadata      Attachment metadata.
+     * @param int   $attachment_id Attachment ID.
+     * @return void
+     * @throws Exception When the attachment or one of its files cannot be uploaded.
+     */
+    private function upload_attachment_metadata($metadata, $attachment_id) {
+        $file = get_attached_file($attachment_id);
+        if (!$file || !file_exists($file)) {
+            throw new Exception(sprintf('Local file for attachment %d is missing.', $attachment_id));
+        }
+
+        $upload_dir = wp_upload_dir();
+        $object_key = str_replace(trailingslashit($upload_dir['basedir']), '', $file);
+        $this->upload_file($file, $object_key);
+
+        if (!empty($metadata['sizes'])) {
+            $base_dir = dirname($file) . '/';
+            foreach ($metadata['sizes'] as $size_info) {
+                if (empty($size_info['file'])) {
+                    continue;
+                }
+
+                $thumb_path = $base_dir . $size_info['file'];
+                if (file_exists($thumb_path)) {
+                    $thumb_key = str_replace(trailingslashit($upload_dir['basedir']), '', $thumb_path);
+                    $this->upload_file($thumb_path, $thumb_key);
+                }
+            }
+        }
+
+        update_post_meta($attachment_id, '_cloudflare_r2_url', $this->get_r2_url($object_key));
     }
 
     /**
@@ -241,7 +264,7 @@ class R2_Uploader {
             ]);
             return true;
         } catch (Exception $e) {
-            r2_debug_log('Failed to upload file: ' . $e->getMessage());
+            r2_log_error('Failed to upload file: ' . $e->getMessage());
             throw $e;
         }
     }

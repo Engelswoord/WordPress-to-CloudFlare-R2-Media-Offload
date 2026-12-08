@@ -147,7 +147,8 @@ class R2_Admin {
                 wp_send_json_error(__('R2 credentials are not properly configured.', 'r2-media-offload'));
             }
 
-            $batch_size = 5;
+            // Keep each request short so slow uploads do not time out the whole batch.
+            $batch_size = 1;
             $offset = isset($_POST['offset']) ? (int) $_POST['offset'] : 0;
 
             global $wpdb;
@@ -180,30 +181,15 @@ class R2_Admin {
             }
 
             foreach ($attachments as $attachment_id) {
-                try {
-                    // Get metadata
-                    $metadata = wp_get_attachment_metadata($attachment_id);
-                    
-                    if ($metadata) {
-                        // Process the attachment
-                        wp_update_attachment_metadata($attachment_id, $metadata);
-                        
-                        // Clear memory after each file
-                        clean_post_cache($attachment_id);
-                        wp_cache_delete($attachment_id, 'posts');
-                        wp_cache_delete($attachment_id, 'post_meta');
-                    }
-                    
-                    // Give the system a small break
-                    if (function_exists('gc_collect_cycles')) {
-                        gc_collect_cycles();
-                    }
-                    
-                    usleep(100000); // 100ms pause between files
-                } catch (Exception $e) {
-                    r2_debug_log('Error processing attachment ' . $attachment_id . ': ' . $e->getMessage());
-                    continue; // Continue with next attachment even if one fails
-                }
+                $metadata = wp_get_attachment_metadata($attachment_id);
+                R2_Media_Offload()->uploader()->migrate_attachment(
+                    (int) $attachment_id,
+                    is_array($metadata) ? $metadata : array()
+                );
+
+                clean_post_cache($attachment_id);
+                wp_cache_delete($attachment_id, 'posts');
+                wp_cache_delete($attachment_id, 'post_meta');
             }
 
             wp_send_json_success(array(
@@ -211,8 +197,8 @@ class R2_Admin {
                 'processed' => (int) end($attachments),
             ));
 
-        } catch (Exception $e) {
-            r2_debug_log('Migration error: ' . $e->getMessage());
+        } catch (Throwable $e) {
+            r2_log_error('Migration error: ' . $e->getMessage());
             wp_send_json_error($e->getMessage());
         }
     }
