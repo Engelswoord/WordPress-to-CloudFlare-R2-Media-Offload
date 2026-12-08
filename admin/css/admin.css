@@ -161,6 +161,11 @@
     color: #50575e;
 }
 
+.r2-media-offload-progress-status {
+    margin-top: 8px;
+    color: #b32d2e;
+}
+
 .r2-media-offload-system-info {
     margin: 30px 0;
 }

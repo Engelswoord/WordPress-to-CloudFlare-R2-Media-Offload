@@ -172,6 +172,7 @@ $config = $settings->get_all_settings();
                         <div class="r2-media-offload-progress-bar-inner"></div>
                     </div>
                     <div class="r2-media-offload-progress-text"></div>
+                    <div class="r2-media-offload-progress-status" role="status" aria-live="polite"></div>
                 </div>
             </div>
 

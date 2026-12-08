@@ -15,6 +15,22 @@ jQuery(document).ready(function($) {
         $('.r2-media-offload-progress-text').text(processed + ' / ' + total + ' (' + percentage + '%)');
     }
 
+    function stopMediaBatchWithError(errorMessage) {
+        isProcessing = false;
+        currentAction = null;
+        $('.r2-media-offload-buttons button').prop('disabled', false);
+
+        if (progressInterval) {
+            clearInterval(progressInterval);
+            progressInterval = null;
+        }
+
+        var message = r2MediaOffload.strings.error + ' ' + errorMessage;
+        $('.r2-media-offload-progress').show();
+        $('.r2-media-offload-progress-status').text(message);
+        alert(message);
+    }
+
     function getProgressAction() {
         switch (currentAction) {
             case 'r2_migrate_media':
@@ -74,6 +90,7 @@ jQuery(document).ready(function($) {
         isProcessing = true;
         currentAction = action;
         $('.r2-media-offload-progress').show();
+        $('.r2-media-offload-progress-status').empty();
         $('.r2-media-offload-buttons button').prop('disabled', true);
 
         // Start progress check
@@ -94,6 +111,7 @@ jQuery(document).ready(function($) {
                         currentAction = null;
                         $('.r2-media-offload-buttons button').prop('disabled', false);
                         $('.r2-media-offload-progress').hide();
+                        $('.r2-media-offload-progress-status').empty();
                         
                         // Clear progress check
                         if (progressInterval) {
@@ -106,46 +124,14 @@ jQuery(document).ready(function($) {
                         processMediaBatch(action, response.data.processed, true);
                     } else {
                         console.error('Invalid response format:', response);
-                        isProcessing = false;
-                        currentAction = null;
-                        $('.r2-media-offload-buttons button').prop('disabled', false);
-                        $('.r2-media-offload-progress').hide();
-                        
-                        if (progressInterval) {
-                            clearInterval(progressInterval);
-                            progressInterval = null;
-                        }
-                        
-                        alert(r2MediaOffload.strings.error + ' ' + r2MediaOffload.strings.unknownError);
+                        stopMediaBatchWithError(r2MediaOffload.strings.unknownError);
                     }
                 } else {
-                    isProcessing = false;
-                    currentAction = null;
-                    $('.r2-media-offload-buttons button').prop('disabled', false);
-                    $('.r2-media-offload-progress').hide();
-                    
-                    // Clear progress check
-                    if (progressInterval) {
-                        clearInterval(progressInterval);
-                        progressInterval = null;
-                    }
-
                     var errorMessage = response.data ? response.data : r2MediaOffload.strings.unknownError;
-                    alert(r2MediaOffload.strings.error + ' ' + errorMessage);
+                    stopMediaBatchWithError(errorMessage);
                 }
             },
             error: function(xhr, status, error) {
-                isProcessing = false;
-                currentAction = null;
-                $('.r2-media-offload-buttons button').prop('disabled', false);
-                $('.r2-media-offload-progress').hide();
-                
-                // Clear progress check
-                if (progressInterval) {
-                    clearInterval(progressInterval);
-                    progressInterval = null;
-                }
-
                 var errorMessage;
                 try {
                     var response = JSON.parse(xhr.responseText);
@@ -154,7 +140,7 @@ jQuery(document).ready(function($) {
                     errorMessage = error || r2MediaOffload.strings.unknownError;
                 }
                 
-                alert(r2MediaOffload.strings.error + ' ' + errorMessage);
+                stopMediaBatchWithError(errorMessage);
                 console.error('AJAX error:', error);
                 if (xhr.responseText) {
                     console.error('Server response:', xhr.responseText);
