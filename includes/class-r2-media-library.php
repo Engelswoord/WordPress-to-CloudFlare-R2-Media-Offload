@@ -71,21 +71,7 @@ class R2_Media_Library {
         $upload_dir = wp_upload_dir();
         $object_key = str_replace(trailingslashit($upload_dir['basedir']), '', $file);
 
-        $s3_client = R2_Media_Offload()->uploader()->get_s3_client();
-        if (!$s3_client) {
-            return $file;
-        }
-
-        try {
-            $config = R2_Media_Offload()->settings()->get_all_settings();
-            $s3_client->deleteObject([
-                'Bucket' => $config['bucket_name'],
-                'Key'    => $object_key,
-            ]);
-        } catch (Exception $e) {
-            r2_log_error('Failed to delete file from R2: ' . $e->getMessage());
-        }
-
+        R2_Media_Offload()->uploader()->delete_file($object_key);
         return $file;
     }
 

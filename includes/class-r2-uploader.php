@@ -173,6 +173,31 @@ class R2_Uploader {
     }
 
     /**
+     * Delete a file from R2.
+     *
+     * @param string $object_key Object key in R2.
+     * @return bool
+     */
+    public function delete_file($object_key) {
+        $s3_client = $this->get_s3_client();
+        if (!$s3_client) {
+            return false;
+        }
+
+        try {
+            $config = R2_Media_Offload()->settings()->get_all_settings();
+            $s3_client->deleteObject([
+                'Bucket' => $config['bucket_name'],
+                'Key'    => $object_key,
+            ]);
+            return true;
+        } catch (Exception $e) {
+            r2_log_error('Failed to delete file from R2: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
      * Handle attachment metadata update.
      *
      * @param array $metadata      Attachment metadata.
