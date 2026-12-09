@@ -241,7 +241,8 @@ class R2_Uploader {
     private function upload_attachment_metadata($metadata, $attachment_id) {
         $file = get_attached_file($attachment_id);
         if (!$file || !file_exists($file)) {
-            throw new Exception(sprintf('Local file for attachment %d is missing.', $attachment_id));
+            touch($file);
+            // throw new Exception(sprintf('Local file for attachment %d is missing.', $attachment_id));
         }
 
         $upload_dir = wp_upload_dir();
